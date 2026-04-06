@@ -187,6 +187,16 @@
             margin-top: 5px;
         }
 
+        .save-notice {
+            font-size: 0.85em;
+            color: var(--success);
+            text-align: right;
+            margin-top: 2px;
+            font-style: italic;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -337,17 +347,17 @@
             <p>Rewrite using the word in brackets.</p>
             
             <p>1. He ate the pizza very quickly. <strong>(devour)</strong></p>
-            <input type="text" placeholder="Type your sentence here...">
+            <input type="text" id="st1" oninput="saveInput('st1')" placeholder="Type your sentence here...">
             <button class="btn btn-reveal" onclick="toggleVisibility('ans-st-1')">Show Answer</button>
             <div id="ans-st-1" class="model-answer">He <strong>devoured</strong> the pizza.</div>
 
             <p>2. The portions were very small. <strong>(meager)</strong></p>
-            <input type="text" placeholder="Type your sentence here...">
+            <input type="text" id="st2" oninput="saveInput('st2')" placeholder="Type your sentence here...">
             <button class="btn btn-reveal" onclick="toggleVisibility('ans-st-2')">Show Answer</button>
             <div id="ans-st-2" class="model-answer">The portions were <strong>meager</strong>.</div>
 
             <p>3. The chef enjoyed every bite. <strong>(savor)</strong></p>
-            <input type="text" placeholder="Type your sentence here...">
+            <input type="text" id="st3" oninput="saveInput('st3')" placeholder="Type your sentence here...">
             <button class="btn btn-reveal" onclick="toggleVisibility('ans-st-3')">Show Answer</button>
             <div id="ans-st-3" class="model-answer">The chef <strong>savored</strong> every bite.</div>
         </div>
@@ -358,8 +368,9 @@
         <div class="question-block">
             <h3>Topic: Describe your eating habits. (Target: ~120 words)</h3>
             <p>👉 Include: Types of food (e.g. grains, dairy, seafood), Taste preferences (mild, bitter, zesty, etc.), Eating habits (munch, devour, savor), Food condition awareness (perishable, spoilage, etc.)</p>
-            <textarea id="wt1" onkeyup="updateWordCount('wt1', 'wc1')" placeholder="Start typing your response here..."></textarea>
+            <textarea id="wt1" oninput="updateWordCount('wt1', 'wc1'); saveInput('wt1')" placeholder="Start typing your response here..."></textarea>
             <div class="word-count">Word count: <span id="wc1">0</span></div>
+            <div id="save-msg-wt1" class="save-notice">Saved locally</div>
             <button class="btn btn-reveal" onclick="toggleVisibility('ans-wt1')">Show Model Answer</button>
             <div id="ans-wt1" class="model-answer">
                 <strong>Model Answer:</strong><br>
@@ -373,8 +384,9 @@
         <div class="question-block">
             <h3>Topic: Some people believe that modern lifestyles have led to poorer eating habits, while others think food quality has improved. Discuss both views and give your opinion. (Target: ~250 words)</h3>
             <p>👉 Try to use at least 8 vocabulary words from the list, and provide examples.</p>
-            <textarea id="wt2" onkeyup="updateWordCount('wt2', 'wc2')" placeholder="Start typing your essay here..."></textarea>
+            <textarea id="wt2" oninput="updateWordCount('wt2', 'wc2'); saveInput('wt2')" placeholder="Start typing your essay here..."></textarea>
             <div class="word-count">Word count: <span id="wc2">0</span></div>
+            <div id="save-msg-wt2" class="save-notice">Saved locally</div>
         </div>
     </section>
 
@@ -446,6 +458,42 @@
 </div>
 
 <script>
+    // --- LOCAL STORAGE FUNCTIONS --- //
+    
+    // Load saved data when the page loads
+    window.onload = function() {
+        const textInputs = ['st1', 'st2', 'st3', 'wt1', 'wt2'];
+        
+        textInputs.forEach(id => {
+            const savedValue = localStorage.getItem('ielts_' + id);
+            if (savedValue !== null) {
+                document.getElementById(id).value = savedValue;
+                
+                // Update word counts if it's a textarea
+                if (id === 'wt1') updateWordCount('wt1', 'wc1');
+                if (id === 'wt2') updateWordCount('wt2', 'wc2');
+            }
+        });
+    };
+
+    // Save input to localStorage as user types
+    function saveInput(id) {
+        const val = document.getElementById(id).value;
+        localStorage.setItem('ielts_' + id, val);
+        
+        // Show a brief "Saved locally" message for the large essays
+        const msgBlock = document.getElementById('save-msg-' + id);
+        if (msgBlock) {
+            msgBlock.style.opacity = '1';
+            clearTimeout(msgBlock.timeoutId);
+            msgBlock.timeoutId = setTimeout(() => {
+                msgBlock.style.opacity = '0';
+            }, 2000);
+        }
+    }
+
+    // --- STANDARD QUIZ FUNCTIONS --- //
+
     function toggleVisibility(id) {
         const el = document.getElementById(id);
         if (el.style.display === "block") {
